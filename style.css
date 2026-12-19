@@ -1,0 +1,47 @@
+:root{--ink:#16241f;--ink2:#223630;--jade:#3f8a6e;--gold:#e0b95c;--paper:#f2e8cb;--cinnabar:#c1472f;--line:#0b1511}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--line);font-family:'Be Vietnam Pro',system-ui,sans-serif;color:var(--paper);user-select:none}
+canvas{position:absolute;inset:44px 0 112px 0;width:100%;height:calc(100% - 156px);image-rendering:pixelated;touch-action:none;cursor:grab}
+canvas.building{cursor:crosshair}
+#top{position:absolute;top:0;left:0;right:0;height:44px;display:flex;align-items:center;gap:18px;padding:0 14px;background:var(--ink);border-bottom:3px solid var(--gold);font-size:14px;z-index:5}
+.stat b{color:var(--gold)}
+#s-date{margin-left:auto}
+.speed{display:flex;gap:4px}
+button{font:inherit;cursor:pointer;color:var(--paper);background:var(--ink2);border:2px solid var(--jade);border-radius:3px;padding:5px 10px;box-shadow:0 3px 0 var(--line)}
+button:hover{background:var(--jade)}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+button.on{background:var(--gold);color:var(--line);border-color:var(--gold)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#logbox{position:absolute;right:8px;top:52px;width:250px;max-height:calc(100% - 180px);background:rgba(22,36,31,.88);border:2px solid var(--jade);border-radius:3px;display:flex;flex-direction:column;z-index:4}
+#logbox h3{margin:0;padding:6px 10px;font-size:13px;border-bottom:1px solid var(--jade);color:var(--gold)}
+#log{overflow-y:auto;padding:6px 10px;font-size:12px;line-height:1.5}
+#log p{margin:0 0 4px}
+#log .t{color:#8fb3a3}
+#log .g{color:var(--gold)}
+#hint{position:absolute;left:10px;top:52px;background:rgba(22,36,31,.85);padding:5px 10px;border:2px solid var(--gold);font-size:12px;z-index:4;display:none}
+#bottom{position:absolute;left:0;right:0;bottom:0;height:112px;display:flex;gap:10px;padding:8px 10px;background:var(--ink);border-top:3px solid var(--gold);z-index:5}
+#actions{display:flex;flex-direction:column;gap:6px;width:170px;flex:none}
+#actions button{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:13px;line-height:1.2}
+#actions small{color:var(--gold);font-size:11px}
+#build-menu{display:flex;gap:6px;overflow-x:auto;flex:1;padding-bottom:4px}
+.card{flex:none;width:92px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 4px;font-size:11px;text-align:center;line-height:1.2}
+.card img,.card .ph{width:48px;height:48px;image-rendering:pixelated;object-fit:contain}
+.card .ph{display:grid;place-items:center;background:var(--jade);color:var(--line);font-weight:700;font-size:18px}
+.card .cost{color:var(--gold)}
+.card.sel{background:var(--gold);color:var(--line);border-color:var(--gold)}
+.card.sel .cost{color:var(--line)}
+#modal{position:absolute;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;z-index:10}
+.hidden{display:none!important}
+#modal-box{width:min(440px,94vw);max-height:86vh;overflow:auto;background:var(--ink);border:3px solid var(--gold);border-radius:4px;padding:16px;box-shadow:0 6px 0 var(--line)}
+#modal-box h2{margin:0 0 4px;font-size:18px;color:var(--gold)}
+#modal-box .sub{color:#8fb3a3;font-size:13px;margin-bottom:10px}
+.bar{height:14px;background:var(--line);border:2px solid var(--jade);margin:4px 0 10px}
+.bar i{display:block;height:100%;background:var(--gold)}
+.row{display:flex;justify-content:space-between;gap:10px;margin:6px 0;font-size:14px;align-items:center}
+.row select{background:var(--ink2);color:var(--paper);border:2px solid var(--jade);padding:4px;font:inherit;max-width:230px}
+.chips{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0 10px}
+.close{float:right;padding:2px 8px}
+.list-item{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-bottom:1px solid var(--ink2);cursor:pointer;font-size:13px}
+.list-item:hover{background:var(--ink2)}
+@media(max-width:720px){#logbox{display:none}#top{gap:8px;font-size:12px;overflow-x:auto}#s-date{display:none}}
