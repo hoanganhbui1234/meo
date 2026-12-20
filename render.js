@@ -23,17 +23,42 @@ const toWorld = (px, py) => [(px - cam.x) / cam.s, (py - cam.y) / cam.s];
 function ptr(e) { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
 const anchor = def => [S.hover[0] - (def.w >> 1), S.hover[1] - (def.h >> 1)];
 
+/* Ảnh sprite lỗi (404 / naturalWidth === 0) chỉ đánh dấu một lần, game không bị đứng */
+[IMG.male, IMG.female].forEach(im => { im.onerror = () => { im.dataset.broken = "1"; }; });
+const spriteUsable = im => {
+  if (im.dataset.broken) return false;
+  if (im.complete && im.naturalWidth === 0) { im.dataset.broken = "1"; return false; }
+  return !!(im.ok && im.complete && im.naturalWidth > 0);
+};
+const RANK_LETTERS = ['N', 'I', 'C', 'T'];          // Ngoại môn, Nội môn, Chân truyền, Trưởng lão
+const RANK_COLORS = ['#999999', '#44aa44', '#eeeecc', '#aa66cc'];
+function drawSpriteFallback(d, px, py, T) {         // khung 8-bit màu theo bậc + chữ tắt
+  const w = Math.round(T * .5), h = Math.round(T * .85), x = Math.round(px - w / 2), y = Math.round(py - h);
+  ctx.save();
+  ctx.fillStyle = '#0b1511'; ctx.fillRect(x - 2, y - 2, w + 4, h + 4);
+  ctx.fillStyle = RANK_COLORS[d.rank] || '#999'; ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(x, y, w, Math.max(2, Math.round(h * .12)));
+  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(x, y + h - Math.max(2, Math.round(h * .12)), w, Math.max(2, Math.round(h * .12)));
+  ctx.font = `bold ${Math.max(8, Math.round(T * .38))}px "Be Vietnam Pro", sans-serif`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = d.rank === 2 ? '#2a2a1a' : '#fff';
+  ctx.fillText(RANK_LETTERS[d.rank] || '?', px, y + h / 2);
+  ctx.restore();
+}
+
 function drawSprite(d, T) {
   const img = IMG[d.gender], px = d.x * T, py = d.y * T, h = T * 1.5;
   ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(px, py, T * .3, T * .12, 0, 0, 7); ctx.fill();
-  if (img.ok) {
-    const sw = img.naturalWidth / SHEET_COLS, sh = img.naturalHeight / SHEET_ROWS, w = h * sw / sh;
-    const bob = d.state === 'walk' ? Math.abs(Math.sin(d.anim * 8)) * T * .05 : 0;
-    ctx.drawImage(img, Math.floor(d.frame) * sw, d.rank * sh, sw, sh, px - w / 2, py - h - bob + T * .1, w, h);
-  } else {
-    ctx.fillStyle = ['#999', '#4a4', '#eec', '#a6c'][d.rank];
-    ctx.fillRect(px - T * .2, py - T * .8, T * .4, T * .8);
+  let drawn = false;
+  if (spriteUsable(img)) {
+    try {
+      const sw = img.naturalWidth / SHEET_COLS, sh = img.naturalHeight / SHEET_ROWS, w = h * sw / sh;
+      const bob = d.state === 'walk' ? Math.abs(Math.sin(d.anim * 8)) * T * .05 : 0;
+      ctx.drawImage(img, Math.floor(d.frame) * sw, d.rank * sh, sw, sh, px - w / 2, py - h - bob + T * .1, w, h);
+      drawn = true;
+    } catch (err) { img.dataset.broken = "1"; }       // ảnh hỏng giữa chừng: chuyển sang khung dự phòng
   }
+  if (!drawn) drawSpriteFallback(d, px, py, T);
   if (S.selected === d) {
     ctx.strokeStyle = '#ffe27a'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.ellipse(px, py, T * .38, T * .16, 0, 0, 7); ctx.stroke();
