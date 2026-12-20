@@ -6,16 +6,21 @@ const gradeOf = d => { const a = avgStat(d); return GRADES.find(g => a >= g[0])[
 const initials = name => { const p = name.trim().split(/\s+/); return (p[0][0] + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase(); };
 function avatarFail(im) { const p = document.createElement('div'); p.className = 'r-av ph'; p.textContent = im.alt; im.replaceWith(p); }
 
-function buildMenu() {
-  const m = $('#build-menu');
-  BUILDINGS.forEach(b => {
-    const c = document.createElement('button'); c.className = 'card'; c.dataset.id = b.id;
-    c.title = `${b.name} (${b.w}x${b.h}) — ${b.desc}`;
-    const im = document.createElement('img'); im.src = b.file; im.alt = '';
-    im.onerror = () => { const p = document.createElement('div'); p.className = 'ph'; p.textContent = b.name[0]; im.replaceWith(p); };
-    c.append(im); c.insertAdjacentHTML('beforeend', `<span>${b.name}</span><span class="cost">${b.cost} 💎</span>`);
-    c.onclick = () => setBuild(S.build === b ? null : b); m.appendChild(c);
-  });
+/* ---------- Pop-up Công trình (nút #btn-build) ---------- */
+function buildMenu() { const b = $('#btn-build'); if (b) b.onclick = openBuildMenu; }
+function buildImgFail(im) { const p = document.createElement('div'); p.className = 'bm-ph'; p.textContent = im.alt; im.replaceWith(p); }
+function openBuildMenu() {
+  const items = BUILDINGS.map(b => `<div class="bm-item">
+      <img class="bm-img" src="${b.file}" alt="${b.name[0]}" onerror="buildImgFail(this)">
+      <div><div class="bm-name">${b.name}<span class="bm-size">${b.w}×${b.h} ô</span></div><div class="bm-desc">${b.desc}</div></div>
+      <button type="button" class="bm-pick" data-id="${b.id}" onclick="pickBuilding('${b.id}')"${S.stone >= b.cost ? '' : ' disabled'}>${b.cost} 💎</button>
+    </div>`).join('');
+  openModal(`<h2>Công trình</h2><div class="sub">Linh Thạch: <b id="bm-stone">${S.stone}</b> 💎 — chọn công trình, rồi chạm vào bản đồ để đặt.</div><div id="bm-list">${items}</div>`);
+}
+function pickBuilding(id) {
+  const b = BMAP[id];
+  if (!b || S.stone < b.cost) return;
+  closeModal(); setBuild(b);
 }
 
 function openModal(html) {
@@ -141,7 +146,8 @@ function updateUI() {
   S.rep = S.buildings.length * 5 + S.disciples.reduce((s, d) => s + d.realm * 10 + 2, 0);
   $('#s-stone').textContent = S.stone; $('#s-rep').textContent = S.rep;
   $('#s-count').textContent = S.disciples.length; $('#s-date').textContent = dateStr();
-  document.querySelectorAll('.card').forEach(c => c.disabled = S.stone < BMAP[c.dataset.id].cost && !(S.build && S.build.id === c.dataset.id));
+  document.querySelectorAll('.bm-pick').forEach(c => c.disabled = S.stone < BMAP[c.dataset.id].cost);
+  const bms = $('#bm-stone'); if (bms) bms.textContent = S.stone;
   const btn = $('#btn-recruit');
   if (S.assemblyReady && S.candidates.length) {
     btn.disabled = false;

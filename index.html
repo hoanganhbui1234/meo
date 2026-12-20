@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Tông Môn Tu Tiên</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet">
@@ -10,13 +10,13 @@
 </head>
 <body>
 <header id="top">
-  <div class="stat">💎 Linh Thạch: <b id="s-stone">0</b></div>
-  <div class="stat">🏯 Danh Vọng: <b id="s-rep">0</b></div>
-  <div class="stat">🧑 Đệ Tử: <b id="s-count">0</b></div>
-  <div class="stat" id="s-date">Năm 1 · Tháng 1 · Ngày 1</div>
-  <button id="btn-roster">👥 Đệ tử</button>
+  <div class="stat">💎 <span class="lbl">Linh Thạch: </span><b id="s-stone">0</b></div>
+  <div class="stat">🏯 <span class="lbl">Danh Vọng: </span><b id="s-rep">0</b></div>
+  <div class="stat">🧑 <span class="lbl">Đệ Tử: </span><b id="s-count">0</b></div>
+  <div class="stat" id="s-date">Tháng 1 · Năm 1</div>
+  <button id="btn-roster" aria-label="Bảng đệ tử">👥<span class="lbl"> Đệ tử</span></button>
   <div class="speed">
-    <button data-speed="0">⏸ Tạm dừng</button>
+    <button data-speed="0" aria-label="Tạm dừng">⏸<span class="lbl"> Tạm dừng</span></button>
     <button data-speed="1" class="on">x1</button>
     <button data-speed="2">x2</button>
   </div>
@@ -29,19 +29,19 @@
 
 <footer id="bottom">
   <div id="actions">
-    <button id="btn-recruit">Chiêu mộ đệ tử<small>100 Linh Thạch</small></button>
+    <button id="btn-build" class="primary">🏗 Công trình</button>
+    <button id="btn-recruit">Đại hội</button>
     <button id="btn-list">Danh sách đệ tử</button>
     <button id="btn-inv">Kho trang bị</button>
   </div>
-  <div id="build-menu"></div>
 </footer>
 
 <style>
-#roster{position:absolute;left:8px;top:88px;width:350px;max-height:calc(100% - 216px);display:flex;flex-direction:column;background:#223630;border:3px solid #e0b95c;border-radius:4px;box-shadow:0 5px 0 #0b1511;z-index:6}
+#roster{position:absolute;left:8px;top:calc(var(--top) + 8px);width:min(350px,calc(100vw - 16px));max-height:calc(100% - var(--top) - var(--bottom) - 24px);display:flex;flex-direction:column;background:#223630;border:3px solid #e0b95c;border-radius:4px;box-shadow:0 5px 0 #0b1511;z-index:6}
 #roster.hidden{display:none}
 #roster-head{display:flex;align-items:center;justify-content:space-between;padding:7px 10px;background:#16241f;border-bottom:2px solid #3f8a6e}
 #roster-head h3{margin:0;font-size:14px;color:#e0b95c}
-#roster-body{overflow-y:auto;padding:6px}
+#roster-body{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:6px}
 .r-row{display:flex;gap:9px;align-items:center;padding:7px;margin-bottom:5px;background:#16241f;border:2px solid #2f5a4a;border-radius:3px;cursor:pointer}
 .r-row:hover{border-color:#e0b95c}
 .r-av{flex:none;width:56px;height:56px;border:2px solid #e0b95c;background:#0b1511;image-rendering:pixelated;object-fit:cover}

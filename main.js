@@ -440,9 +440,11 @@ function place(def, x, y) {
 }
 function setBuild(def) {
   S.build = def; cv.classList.toggle('building', !!def);
-  document.querySelectorAll('.card').forEach(c => c.classList.toggle('sel', def && c.dataset.id === def.id));
-  const h = $('#hint'); h.style.display = def ? 'block' : 'none';
-  if (def) h.textContent = `Đang xây: ${def.name} — click để đặt, chuột phải/Esc để hủy`;
+  const h = $('#hint'); h.style.display = def ? 'flex' : 'none';
+  if (def) {
+    h.innerHTML = `<span>Đang xây: <b>${def.name}</b> — chạm bản đồ để đặt</span><button type="button" id="hint-cancel">Hủy</button>`;
+    $('#hint-cancel').onclick = () => setBuild(null);
+  }
 }
 
 function setRank(id, r) { const d = byId(id); d.rank = r; log(`<b>${d.name}</b> được phong ${RANKS[r]}.`); upgradeResidence(d); liveDisciple(d); }
@@ -458,26 +460,53 @@ function equip(id, kind, name) {
   d.equip[kind] = name; openDisciple(d);
 }
 
-let drag = null;
-cv.addEventListener('pointerdown', e => { if (e.button === 2) return; const [px, py] = ptr(e); drag = { px, py, cx: cam.x, cy: cam.y, moved: false }; cv.setPointerCapture(e.pointerId); });
+/* ---------- Con trỏ: chuột + cảm ứng (kéo, chạm, pinch zoom) ---------- */
+const pointers = new Map();                       // pointerId -> [x, y]
+let drag = null, pinch = null;
+const dragThreshold = e => e.pointerType === 'touch' ? 8 : 5;
+const setHover = (px, py) => { const [wx, wy] = toWorld(px, py), T = tile(); S.hover = [Math.floor(wx / T), Math.floor(wy / T)]; };
+const pinchInfo = () => { const [a, b] = [...pointers.values()]; return { dist: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, mx: (a[0] + b[0]) / 2, my: (a[1] + b[1]) / 2 }; };
+cv.addEventListener('pointerdown', e => {
+  if (e.button === 2) return;
+  const [px, py] = ptr(e); pointers.set(e.pointerId, [px, py]); cv.setPointerCapture(e.pointerId);
+  if (pointers.size >= 2) {                        // hai ngón: zoom/di chuyển bản đồ, không tính là chạm
+    const p = pinchInfo(); pinch = { dist: p.dist, s: cam.s, w: toWorld(p.mx, p.my) }; drag = null; return;
+  }
+  drag = { px, py, cx: cam.x, cy: cam.y, moved: false }; setHover(px, py);
+});
 cv.addEventListener('pointermove', e => {
   const [px, py] = ptr(e);
-  if (drag) { if (Math.hypot(px - drag.px, py - drag.py) > 5) drag.moved = true; if (drag.moved) { cam.x = drag.cx + px - drag.px; cam.y = drag.cy + py - drag.py; } }
-  const [wx, wy] = toWorld(px, py), T = tile(); S.hover = [Math.floor(wx / T), Math.floor(wy / T)];
+  if (pointers.has(e.pointerId)) pointers.set(e.pointerId, [px, py]);
+  if (pinch && pointers.size >= 2) {
+    const p = pinchInfo(); cam.s = Math.min(5, Math.max(.3, pinch.s * p.dist / pinch.dist));
+    cam.x = p.mx - pinch.w[0] * cam.s; cam.y = p.my - pinch.w[1] * cam.s; return;
+  }
+  if (drag) {
+    if (Math.hypot(px - drag.px, py - drag.py) > dragThreshold(e)) drag.moved = true;
+    if (drag.moved) { cam.x = drag.cx + px - drag.px; cam.y = drag.cy + py - drag.py; }
+  }
+  setHover(px, py);
 });
-cv.addEventListener('pointerup', e => {
-  const wasDrag = drag && drag.moved; drag = null; if (wasDrag) return;
-  const [wx, wy] = toWorld(...ptr(e)), T = tile();
+function endPointer(e, cancelled) {
+  pointers.delete(e.pointerId);
+  if (pinch) { if (pointers.size < 2) pinch = null; drag = null; return; }
+  const wasDrag = !drag || drag.moved; drag = null;
+  if (cancelled || wasDrag) return;
+  const [px, py] = ptr(e), [wx, wy] = toWorld(px, py), T = tile();
+  setHover(px, py);                                // chạm không có pointermove vẫn đặt đúng ô
   if (S.build) { const [x, y] = anchor(S.build); place(S.build, x, y); return; }
+  const reach = e.pointerType === 'touch' ? 1 : .7;   // ngón tay to hơn con trỏ chuột
   let best = null, bd = 1e9;
-  for (const d of S.disciples) { const dx = wx / T - d.x, dy = wy / T - (d.y - .5); const dist = Math.hypot(dx, dy); if (dist < .7 && dist < bd) { best = d; bd = dist; } }
+  for (const d of S.disciples) { const dx = wx / T - d.x, dy = wy / T - (d.y - .5); const dist = Math.hypot(dx, dy); if (dist < reach && dist < bd) { best = d; bd = dist; } }
   S.selected = best;
   if (best) return openDisciple(best);
   const tx = Math.floor(wx / T), ty = Math.floor(wy / T);
   const bd2 = tx >= 0 && ty >= 0 && tx < G && ty < G ? occ[ty][tx] : null;
   if (bd2 && RECIPES[bd2.def.id]) openWorkshop(bd2.def.id);
-});
-cv.addEventListener('pointerleave', () => S.hover = null);
+}
+cv.addEventListener('pointerup', e => endPointer(e, false));
+cv.addEventListener('pointercancel', e => endPointer(e, true));
+cv.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') S.hover = null; });
 cv.addEventListener('contextmenu', e => { e.preventDefault(); setBuild(null); });
 cv.addEventListener('wheel', e => {
   e.preventDefault(); const [px, py] = ptr(e), [wx, wy] = toWorld(px, py);
